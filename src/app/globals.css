@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COLORES DEL SITIO (tokens)
+   ───────────────────────────────────────────────────────────────────────────
+   Cambia un valor aquí y se actualiza en toda la página.
+   - `:root`               → tema CLARO
+   - `[data-theme="dark"]` → tema OSCURO  (el modo "Sistema" elige uno de los dos)
+
+   Cada variable se usa como clase de Tailwind (ver `@theme inline` más abajo):
+     --bg          fondo de la página          → bg-bg
+     --ink         texto principal             → text-ink
+     --ink-2/-3    texto secundario / tenue    → text-ink-2, text-ink-3
+     --line        bordes suaves / marcados    → border-line, border-line-strong
+     --surface     fondos de tarjetas          → bg-surface, bg-surface-2
+     --pill        navbar y dock (60 % opaco)  → bg-pill
+     --accent      rojo de marca               → text-accent, bg-accent
+   Los colores de la estela del cursor están en src/config/effects.ts.
+   Las fuentes, en src/config/fonts.ts.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg: #f4f4f2;
+  --ink: #111111;
+  --ink-2: rgb(17 17 17 / 0.76);
+  --ink-3: rgb(17 17 17 / 0.6);
+  --line: rgb(17 17 17 / 0.18);
+  --line-strong: rgb(17 17 17 / 0.34);
+  --surface: #ebebe8;
+  --surface-2: #ffffff;
+  --glass: rgb(244 244 242 / 0.72);
+  --pill: rgb(244 244 242 / 0.6); /* navbar y dock: superficie al 60 % */
+  --accent: #c4232d;
+  --halo: rgb(196 35 45 / 0.22);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0a0b0e;
+  --ink: #f4f4f2;
+  --ink-2: rgb(244 244 242 / 0.62);
+  --ink-3: rgb(244 244 242 / 0.4);
+  --line: rgb(244 244 242 / 0.09);
+  --line-strong: rgb(244 244 242 / 0.18);
+  --surface: #121318;
+  --surface-2: #17181e;
+  --glass: rgb(10 11 14 / 0.66);
+  --pill: rgb(10 11 14 / 0.6);
+  --accent: #e0333e;
+  --halo: rgb(224 51 62 / 0.28);
+  color-scheme: dark;
+}
+
+/* Cursor de consola (TmuxConsole) */
+@theme {
+  --animate-blink: blink 1.05s steps(2, start) infinite;
+  @keyframes blink {
+    to { visibility: hidden; }
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-glass: var(--glass);
+  --color-pill: var(--pill);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-body), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+  --ease-damp: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    transition: background-color 0.5s var(--ease-damp), color 0.5s var(--ease-damp);
+    background: var(--bg);
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+/* Etiquetas técnicas en mayúsculas */
+.meta {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COTIZADOR (créditos): borde luminoso animado
+   ───────────────────────────────────────────────────────────────────────────
+   Un degradado cónico rojo → magenta gira alrededor de la tarjeta. Se anima
+   solo el ángulo (propiedad registrada con @property), así el navegador
+   repinta únicamente el borde. Colores: --accent y la paleta de la estela.
+   Con "reducir movimiento" queda quieto.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@property --composer-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes composer-spin {
+  to {
+    --composer-angle: 360deg;
+  }
+}
+
+.composer-ring {
+  background: conic-gradient(
+    from var(--composer-angle),
+    transparent 0%,
+    transparent 52%,
+    var(--accent) 66%,
+    #c026d3 78%,
+    #e879f9 84%,
+    transparent 94%
+  );
+  animation: composer-spin 6s linear infinite;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BOTÓN "VER / OCULTAR": luz interna + destello que recorre el borde
+   ───────────────────────────────────────────────────────────────────────────
+   - .credits-spark: anillo de 1 px (máscara) con un destello rojo → magenta
+     que gira por el contorno (reutiliza el ángulo animado del cotizador).
+   - .credits-glow: mancha de luz difusa que va y viene dentro del botón.
+   Solo paleta rojo/magenta; más tenue en tema claro. Quieto con
+   "reducir movimiento".
+   ═══════════════════════════════════════════════════════════════════════════ */
+.credits-spark {
+  padding: 1px;
+  background: conic-gradient(
+    from var(--composer-angle),
+    transparent 0%,
+    transparent 62%,
+    #e11d48 76%,
+    #e879f9 86%,
+    transparent 96%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: composer-spin 3.6s linear infinite;
+}
+
+@keyframes credits-glow {
+  0%,
+  100% {
+    transform: translateX(-55%);
+  }
+  50% {
+    transform: translateX(55%);
+  }
+}
+
+.credits-glow {
+  background: radial-gradient(
+    closest-side,
+    rgb(225 29 72 / 0.55),
+    rgb(192 38 211 / 0.3) 55%,
+    transparent
+  );
+  filter: blur(6px);
+  opacity: 0.45;
+  animation: credits-glow 5.5s ease-in-out infinite;
+}
+
+[data-theme="dark"] .credits-glow {
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer-ring,
+  .credits-spark,
+  .credits-glow {
+    animation: none;
+  }
+}

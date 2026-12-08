@@ -1,0 +1,27 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  public_html/uploads/projects/.htaccess  ·  solo imágenes, nada ejecutable
+# ─────────────────────────────────────────────────────────────────────────────
+Options -Indexes
+
+# Ningún script se ejecuta en esta carpeta aunque alguien lograra subirlo.
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pl .py .cgi .sh
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+
+# Solo se sirven .jpg, .png y .webp; todo lo demás se bloquea.
+<FilesMatch ".*">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^[a-f0-9]{32}\.(jpg|png|webp)$">
+    Require all granted
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>

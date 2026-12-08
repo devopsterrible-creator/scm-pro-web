@@ -1,0 +1,10 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  public_html/api/.htaccess  ·  protección de la API
+# ─────────────────────────────────────────────────────────────────────────────
+# Sin listado de carpeta.
+Options -Indexes
+
+# Archivos internos: nunca accesibles por URL (núcleo, configuración, ejemplos).
+<FilesMatch "^(_bootstrap\.php|config(\.example)?\.php|.*\.(sql|md|log|bak|ini))$">
+    Require all denied
+</FilesMatch>

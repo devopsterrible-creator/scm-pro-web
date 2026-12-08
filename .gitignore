@@ -1,0 +1,55 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  SCM PRO · archivos que NUNCA se suben al repositorio
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Dependencias y compilados
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Variables de entorno y secretos (usar .env.example con valores ficticios)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# API PHP: configuración real con credenciales (solo se sube config.example.php)
+cpanel-php/api/config.php
+cpanel-php/scm-private/config.php
+cpanel-php/**/config.local.php
+
+# Fotos subidas desde el panel (contenido del cliente). Se conserva SOLO el
+# .htaccess que impide ejecutar scripts en esa carpeta.
+cpanel-php/uploads/**
+!cpanel-php/uploads/
+!cpanel-php/uploads/projects/
+!cpanel-php/uploads/projects/.htaccess
+
+# Respaldos, bases de datos y volcados
+*.sql.gz
+*.dump
+*.sqlite
+*.bak
+backup*/
+*.zip
+
+# Temporales y registros
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Vercel / despliegues
+.vercel
