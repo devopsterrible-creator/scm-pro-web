@@ -6,7 +6,8 @@
     "dev": "next dev --hostname 127.0.0.1 --port 3005",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1 --port 3005",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "deploy:package": "node deploy/build-package.mjs"
   },
   "dependencies": {
     "framer-motion": "^15.0.1",

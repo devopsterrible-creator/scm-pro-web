@@ -8,6 +8,7 @@ import {
   TRAIL_FS,
 } from "./shaders";
 import { negativeLine } from "@/lib/negativeZone";
+import { DOF_LOWRES_OFF, DOF_LOWRES_ON, dofState } from "@/lib/dofState";
 
 /**
  * LiquidEngine — motor WebGL2 GPGPU de partículas líquidas con sistema orbital.
@@ -158,6 +159,8 @@ export class LiquidEngine {
   private height = 0;
   private rect = [0, 0, 1, 1];
   private dpr = 1;
+  /** Hero compacto desenfocado (ver lib/dofState): dibuja a 1×, el blur oculta el detalle. */
+  private lowRes = false;
 
   private neg: [number, number] = [-1e6, 1];
   private ringMats = new Float32Array(9 * RINGS.length);
@@ -472,7 +475,7 @@ export class LiquidEngine {
 
   private resize() {
     if (!this.gl) return;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    this.dpr = this.lowRes ? 1 : Math.min(window.devicePixelRatio || 1, 2.5);
     const w = Math.max(1, Math.round(this.host.clientWidth * this.dpr));
     const h = Math.max(1, Math.round(this.host.clientHeight * this.dpr));
     if (w !== this.width || h !== this.height) {
@@ -599,6 +602,13 @@ export class LiquidEngine {
     if (vl > 3) {
       p.vx *= 3 / vl;
       p.vy *= 3 / vl;
+    }
+
+    // Profundidad de campo: con el fondo desenfocado basta resolución 1× (histéresis: sin parpadeo).
+    const lowRes = this.lowRes ? dofState.amount > DOF_LOWRES_OFF : dofState.amount > DOF_LOWRES_ON;
+    if (lowRes !== this.lowRes) {
+      this.lowRes = lowRes;
+      this.resize();
     }
 
     this.updateFlow(dt);

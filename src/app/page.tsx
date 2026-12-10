@@ -11,12 +11,13 @@ import { ScrollMotionBlur } from "@/components/effects/ScrollMotionBlur";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ProjectsProvider } from "@/components/projects/ProjectsProvider";
 import { AdminGate } from "@/components/admin/AdminGate";
+import { heroDesktopCssVars } from "@/config/heroScroll";
 
 /**
  * PÁGINA PRINCIPAL (una sola página con dos actos: Inicio y Proyectos).
  *
  * Mapa de capas (z-index), de atrás hacia adelante:
- *    0  Partículas rojas + isotipo con anillos (fondo, WebGL)
+ *    0  Partículas rojas + isotipo con anillos (fondo, WebGL; sin desenfoque de movimiento)
  *   10  Columnas del Hero (titular, contacto, servicios)
  *   20  Galería de Proyectos
  *   25  Estela de cristal líquido (sigue al cursor; no recibe clics)
@@ -39,16 +40,21 @@ export default function Home() {
       {/* Datos estructurados para Google (schema.org): src/components/seo/JsonLd.tsx */}
       <JsonLd />
       <Nav />
-      {/* data-motion-blur: recibe el desenfoque por velocidad de scroll (navbar y dock quedan fuera, nítidos) */}
-      <main data-motion-blur className="relative">
+      {/* Variables del recorrido Hero → Proyectos en escritorio: src/config/heroScroll.ts */}
+      <main className="relative" style={heroDesktopCssVars}>
         {/* Campo de partículas rojas: detrás de Hero y Proyectos, acompaña el scroll */}
         <RedParticleField />
         {/* Núcleo anclado (sticky): las columnas del Hero suben y la galería pasa por encima */}
         <StageLayer />
-        {/* Acto 1 — columnas laterales (z-10) */}
-        <Hero />
-        {/* Acto 2 — galería por encima del núcleo (z-20); detrás, partículas e isotipo pasan a negativo */}
-        <ProjectsShowcase />
+        {/* data-motion-blur: SOLO el contenido que se desplaza recibe el desenfoque de
+            movimiento. El fondo (partículas, isotipo), navbar, dock y botón "Ver"
+            quedan fuera, nítidos. Ningún elemento fixed debe ir aquí dentro. */}
+        <div data-motion-blur>
+          {/* Acto 1 — columnas laterales (z-10) */}
+          <Hero />
+          {/* Acto 2 — galería por encima del núcleo (z-20); detrás, partículas e isotipo pasan a negativo */}
+          <ProjectsShowcase />
+        </div>
       </main>
       {/* Botón "Ver / Ocultar" (abajo a la derecha) + pie moderno desplegable con el cotizador */}
       <CreditsFooter />

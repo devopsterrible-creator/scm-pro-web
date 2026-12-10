@@ -6,6 +6,9 @@
 import type { MetadataRoute } from "next";
 import { seo } from "@/data/content";
 
+// Requerido por `output: "export"`: se genera una sola vez al compilar.
+export const dynamic = "force-static";
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [

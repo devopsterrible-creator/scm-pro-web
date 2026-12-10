@@ -1,0 +1,79 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  public_html/.htaccess  ·  sitio estático SCM PRO (Next.js `output: "export"`)
+#
+#  Origen: public/.htaccess del proyecto. `npm run build` lo copia a
+#  out/.htaccess, pero ese archivo NO se sube. Producción usa los .htaccess que
+#  genera deploy/make-htaccess.mjs (configuración del sitio + bloques de cPanel
+#  del servidor). Este archivo equivale a la fase final con CSP
+#  (deploy/htaccess.production-csp): si cambias algo aquí, cámbialo también allá.
+#
+#  Las carpetas /api/ (PHP) y /uploads/ tienen su propio .htaccess y sus propias
+#  cabeceras: nada de este archivo se les aplica (ver condiciones abajo).
+# ─────────────────────────────────────────────────────────────────────────────
+
+Options -Indexes
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+
+# Archivos internos del servidor: nunca descargables por URL, en ninguna carpeta
+# (registro de errores de PHP, config PHP de FPM).
+<FilesMatch "^(error_log|\.user\.ini)$">
+    Require all denied
+</FilesMatch>
+
+# Imágenes para redes sociales: Next.js las exporta sin extensión.
+<FilesMatch "^(opengraph|twitter)-image$">
+    ForceType image/png
+</FilesMatch>
+
+# ── Cabeceras de seguridad (antes en next.config.ts → headers()) ─────────────
+# Content-Security-Policy: todo es local ('self').
+# - script-src 'unsafe-inline': Next.js inserta scripts en línea para hidratar.
+# - img-src data:/blob:: imágenes generadas en el navegador (lienzos, SVG).
+# - frame-ancestors 'self': nadie puede incrustar el sitio (anti-clickjacking).
+# - connect-src 'self': el panel solo puede llamar a /api/ del mismo dominio.
+# - upgrade-insecure-requests: el sitio se publica con HTTPS (AutoSSL).
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} !~ m#^/(api|uploads)/#">
+        Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+        # El navegador no "adivina" tipos de archivo.
+        Header always set X-Content-Type-Options "nosniff"
+        # Al salir hacia otro sitio solo se envía el dominio.
+        Header always set Referrer-Policy "strict-origin-when-cross-origin"
+        # Respaldo de frame-ancestors para navegadores antiguos.
+        Header always set X-Frame-Options "SAMEORIGIN"
+        # Sin cámara, micrófono, ubicación ni pagos.
+        Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+        # Aísla la ventana de las pestañas que abre (anti-tabnabbing).
+        Header always set Cross-Origin-Opener-Policy "same-origin"
+    </If>
+
+    # Recursos con hash en el nombre (/_next/static/): caché de 1 año.
+    <If "%{REQUEST_URI} =~ m#^/_next/static/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    # HTML y datos de navegación de Next (.txt): siempre revalidar, para que
+    # cada publicación se vea al instante.
+    <FilesMatch "\.(html|txt)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
+# ── Reescrituras ─────────────────────────────────────────────────────────────
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # /api/ y /uploads/ pasan sin tocar (las gestiona su propio .htaccess).
+    RewriteRule ^(api|uploads)(/|$) - [L]
+
+    # (Opcional) Forzar HTTPS cuando AutoSSL esté activo: quita los # de abajo.
+    # RewriteCond %{HTTPS} !=on
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # URLs sin extensión → archivo .html exportado (p. ej. /servicios → servicios.html).
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.html -f
+    RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>

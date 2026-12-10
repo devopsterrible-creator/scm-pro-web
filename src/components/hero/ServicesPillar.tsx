@@ -17,7 +17,13 @@ import { servicesSection } from "@/data/content";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function ServicesPillar() {
+type Props = {
+  /** true: cada ítem aparece una sola vez al entrar en pantalla (móvil/tablet). null: hidratando. */
+  inView?: boolean | null;
+  reduce?: boolean | null;
+};
+
+export function ServicesPillar({ inView = false, reduce = false }: Props) {
   const [openId, setOpenId] = useState<string | null>(services[0].id);
   const baseId = useId();
 
@@ -39,8 +45,18 @@ export function ServicesPillar() {
             <motion.li
               key={s.id}
               initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, ease, delay: 0.35 + i * 0.06 }}
+              {...(inView
+                ? {
+                    // Móvil/tablet: todos al 100 %, revelados una vez al entrar en pantalla.
+                    whileInView: { opacity: [0, 1], x: 0, y: [16, 0] },
+                    viewport: { once: true, amount: 0 },
+                    transition: { duration: reduce ? 0 : 0.5, ease },
+                    "data-reveal": "",
+                  }
+                : {
+                    animate: inView === null ? undefined : { opacity: 1, x: 0 },
+                    transition: { duration: 0.8, ease, delay: 0.35 + i * 0.06 },
+                  })}
               className="border-b border-line"
             >
               <button

@@ -229,3 +229,125 @@
     animation: none;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HERO COMPACTO (móvil y tablet)
+   ───────────────────────────────────────────────────────────────────────────
+   Misma consulta que src/lib/useCompactViewport.ts: hasta 1024px de ancho o
+   pantallas táctiles sin hover (iPad Pro, tablets en horizontal). El escritorio
+   (> 1024px con mouse) no se ve afectado.
+
+   --dock-clearance: alto que ocupan la píldora de contacto (abajo) y el botón
+   "Ver" (encima de ella en móvil) + la zona segura de iOS/Android.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --dock-clearance: calc(140px + env(safe-area-inset-bottom, 0px));
+  /* Profundidad de campo: desenfoque máximo del isotipo cuando el texto lo cubre
+     (lo lee StageLayer). 8px ≈ 35mm · 16px ≈ 50mm f/1.4 · 28px ≈ macro. */
+  --hero-dof-blur: 16px;
+  /* Tinte mínimo detrás del texto (fondo del tema): solo asegura contraste AA en
+     el peor caso; la profundidad la da el desenfoque. Medido con el engranaje
+     desenfocado + partículas en bokeh detrás del titular (390×844, cada 10px de
+     scroll). Peor caso, "Resultados duraderos" (texto grande, mín. 3:1):
+     claro 30 % → 3,11:1 (25 % no cumple) · oscuro 40 % → 3,22:1 (35 % no cumple).
+     Texto de cuerpo: nunca bajo 4,6:1. */
+  --hero-tint: 30%;
+  --hero-scrim: color-mix(in srgb, var(--bg) var(--hero-tint), transparent);
+  /* Velo sólido: fallback sin desenfoque (reducir transparencia / sin filter). */
+  --hero-scrim-solid: color-mix(in srgb, var(--bg) 85%, transparent);
+}
+[data-theme="dark"] {
+  --hero-tint: 40%;
+}
+@media (min-width: 1024px) {
+  :root {
+    --dock-clearance: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+  /* Las columnas no se mueven con el scroll: sin capa de GPU permanente. */
+  .hero-col {
+    position: relative;
+    will-change: auto;
+  }
+  /* Tinte detrás del texto: entra y sale en degradado largo para no marcar bordes. */
+  .hero-col::before {
+    content: "";
+    position: absolute;
+    inset: -48px -20px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--hero-scrim) 48px,
+      var(--hero-scrim) calc(100% - 48px),
+      transparent
+    );
+  }
+  /* Texto pequeño tenue → secundario: --ink-3 no alcanza 4,5:1 en tema oscuro.
+     El segundo renglón del titular (texto grande, 3:1) conserva su tono en claro. */
+  #inicio .text-ink-3:not(h1 *),
+  #inicio .meta {
+    color: var(--ink-2);
+  }
+  /* Oscuro: el segundo renglón del titular (blanco al 40 %) no llega a 3:1 sobre
+     el engranaje blanco desenfocado; sube a --ink-2 (sigue siendo bitono). */
+  [data-theme="dark"] #inicio h1 .text-ink-3 {
+    color: var(--ink-2);
+  }
+  /* Lo último de la página nunca queda bajo la barra flotante ni el botón "Ver". */
+  .projects-section {
+    padding-bottom: max(7rem, var(--dock-clearance));
+  }
+}
+@media (max-width: 1023.98px) {
+  .hero-section {
+    padding-bottom: max(8rem, var(--dock-clearance));
+  }
+}
+
+/* Sin desenfoque disponible o "reducir transparencia": vuelve el velo sólido. */
+@supports not (filter: blur(1px)) {
+  :root {
+    --hero-scrim: var(--hero-scrim-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --hero-scrim: var(--hero-scrim-solid);
+  }
+  .hero-dof {
+    filter: none !important;
+  }
+}
+
+/* Reducir movimiento en móvil/tablet: sin reveals, todo visible desde el inicio. */
+@media (prefers-reduced-motion: reduce) {
+  @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+    [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HERO ESCRITORIO (> 1024px con mouse/trackpad)
+   ───────────────────────────────────────────────────────────────────────────
+   Recorta la distancia de scroll entre Hero y Proyectos (sin pantallas de puro
+   fondo). Los valores vienen de src/config/heroScroll.ts (variables en <main>).
+   Es el complemento exacto del modo compacto: tablets táctiles ≥ 1024px no entran.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1025px) and (hover: hover), (min-width: 1025px) and (pointer: fine) {
+  .hero-section {
+    /* El primer elemento de Proyectos queda --hero-desk-entry bajo el borde. */
+    height: max(var(--hero-desk-min), calc(100svh - var(--projects-desk-pt) + var(--hero-desk-entry)));
+    min-height: 0;
+    padding-bottom: var(--hero-desk-pb);
+  }
+  .projects-section {
+    padding-top: var(--projects-desk-pt);
+  }
+}

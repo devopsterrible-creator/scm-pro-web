@@ -18,7 +18,7 @@ export function ProjectsShowcase() {
   // Lista viva: cambia al instante cuando el panel de administración guarda.
   const { visible } = useProjects();
   return (
-    <section id="proyectos" data-stage-occluder data-negative-zone className="relative z-20 w-full pb-28 pt-24">
+    <section id="proyectos" data-stage-occluder data-negative-zone className="projects-section relative z-20 w-full pb-28 pt-24">
       <div className="mx-auto w-full max-w-[1680px] px-5 sm:px-8 xl:px-12">
         {/* Vista limpia: sin encabezado visible (se mantiene para lectores de pantalla). */}
         <h2 className="sr-only">{projectsSection.srTitle}</h2>

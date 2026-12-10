@@ -53,3 +53,9 @@ Thumbs.db
 
 # Vercel / despliegues
 .vercel
+
+# Paquetes generados por deploy/build-package.mjs (se regeneran en cada deploy)
+deploy/dist/
+# Volcados de producción: nunca al repo (schema.sql sí se versiona)
+*.sql
+!cpanel-php/schema.sql

@@ -1,0 +1,47 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  deploy/.deployignore  ·  lo que NUNCA entra al paquete de deploy
+# ─────────────────────────────────────────────────────────────────────────────
+#  Lo lee deploy/build-package.mjs. Una regla por línea, rutas relativas a out/:
+#    nombre        → ese archivo o carpeta en cualquier nivel
+#    carpeta/      → esa carpeta (y todo su contenido) en cualquier nivel
+#    *.ext         → cualquier archivo con esa extensión
+#    /ruta         → solo en la raíz del sitio
+#  Esto EXCLUYE en silencio (con aviso en consola). Los intocables del servidor
+#  (PRESERVE.md) además se VERIFICAN al final: si alguno quedara dentro del
+#  paquete, el script aborta sin generar nada.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# El build copia public/.htaccess a out/.htaccess. El del servidor tiene bloques
+# de cPanel (php ini, handler) que el build no conoce: se edita a mano siguiendo
+# RUNBOOK.md con deploy/htaccess.production. Jamás se sube el del build.
+.htaccess
+
+# Config PHP (FPM) del servidor. El build no la genera; la regla evita que una
+# copia accidental en public/ pise la del servidor.
+.user.ini
+
+# Credenciales, variables de entorno y llaves: nunca a un paquete público.
+.env
+.env.*
+*.pem
+*.key
+config.php
+
+# Volcados y esquemas de base de datos: nada de SQL en el sitio público
+# (schema.sql trae INSERT de proyectos de ejemplo).
+*.sql
+*.sql.gz
+*.dump
+
+# Código del servidor: la API PHP se publica aparte y no cambia en este deploy.
+*.php
+
+# Restos de herramientas, sistema operativo y respaldos.
+.git/
+node_modules/
+.DS_Store
+Thumbs.db
+*.map
+*.log
+*.bak
+*.zip

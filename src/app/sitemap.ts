@@ -9,6 +9,9 @@
 import type { MetadataRoute } from "next";
 import { seo } from "@/data/content";
 
+// Requerido por `output: "export"`: se genera una sola vez al compilar.
+export const dynamic = "force-static";
+
 const routes: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "", priority: 1, changeFrequency: "monthly" },
 ];

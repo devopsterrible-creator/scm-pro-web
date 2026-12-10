@@ -1,0 +1,105 @@
+# =============================================================================
+#  /home/scmpro/public_html/.htaccess  -  SCM PRO
+#  Variante: CSP fase 2 - CSP aplicada (ver deploy/CSP.md)
+# =============================================================================
+#  Generado con deploy/make-htaccess.mjs a partir del .htaccess del servidor.
+#  1. Sitio estatico (Next.js export): 404, cache, reescrituras.
+#  2. Bloque "cPanel-generated php ini directives": copiado TEXTUAL del servidor.
+#  3. Bloque "cPanel-generated handler": copiado TEXTUAL del servidor.
+#  Eliminado: bloque "BEGIN WordPress ... END WordPress" (no hay WordPress; su
+#  regla mandaba toda ruta inexistente a un index.php que no existe).
+#  /api/ y /uploads/ tienen su propio .htaccess; las reescrituras los dejan pasar.
+# =============================================================================
+
+# --- 1. SITIO ESTATICO --------------------------------------------------------
+
+Options -Indexes
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+
+# Archivos internos del servidor: nunca descargables por URL, en ninguna carpeta
+# (el bloque de cPanel de abajo hace que PHP escriba "error_log" en cada carpeta).
+<FilesMatch "^(error_log|\.user\.ini)$">
+    Require all denied
+</FilesMatch>
+
+# Imagenes para redes sociales: Next.js las exporta sin extension.
+<FilesMatch "^(opengraph|twitter)-image$">
+    ForceType image/png
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    # Cabeceras de seguridad (todo el sitio salvo /api/ y /uploads/).
+    <If "%{REQUEST_URI} !~ m#^/(api|uploads)/#">
+        # FASE 2: la CSP se aplica (bloquea lo que no este permitido).
+        Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+        Header always set X-Content-Type-Options "nosniff"
+        Header always set Referrer-Policy "strict-origin-when-cross-origin"
+        Header always set X-Frame-Options "SAMEORIGIN"
+        Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+        Header always set Cross-Origin-Opener-Policy "same-origin"
+    </If>
+
+    # Cache del build: /_next/static/ lleva hash en el nombre -> 1 ano, inmutable.
+    <If "%{REQUEST_URI} =~ m#^/_next/static/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    # HTML y datos de navegacion de Next (.txt): revalidar siempre.
+    <FilesMatch "\.(html|txt)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # /api/ y /uploads/ pasan sin tocar.
+    RewriteRule ^(api|uploads)(/|$) - [L]
+
+    # URLs sin extension -> archivo .html exportado (p. ej. /servicios -> servicios.html).
+    # Si no existe, Apache responde 404 y muestra /404.html (ErrorDocument).
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.html -f
+    RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
+
+# --- 2 y 3. BLOQUES DE cPanel (TEXTUALES, NO EDITAR A MANO) -------------------
+
+# BEGIN cPanel-generated php ini directives, do not edit
+# Manual editing of this file may result in unexpected behavior.
+# To make changes to this file, use the cPanel MultiPHP INI Editor (Home >> Software >> MultiPHP INI Editor)
+# For more information, read our documentation (https://go.cpanel.net/EA4ModifyINI)
+<IfModule php8_module>
+   php_flag display_errors Off
+   php_value max_execution_time 200
+   php_value max_input_time 3000
+   php_value max_input_vars 5000
+   php_value memory_limit 512M
+   php_value post_max_size 512M
+   php_value session.gc_maxlifetime 1440
+   php_value session.save_path "/var/cpanel/php/sessions/alt-php83"
+   php_value upload_max_filesize 512M
+   php_flag zlib.output_compression On
+   php_value error_log "error_log"
+   php_flag log_errors On
+</IfModule>
+<IfModule lsapi_module>
+   php_flag display_errors Off
+   php_value max_execution_time 200
+   php_value max_input_time 3000
+   php_value max_input_vars 5000
+   php_value memory_limit 512M
+   php_value post_max_size 512M
+   php_value session.gc_maxlifetime 1440
+   php_value session.save_path "/var/cpanel/php/sessions/alt-php83"
+   php_value upload_max_filesize 512M
+   php_flag zlib.output_compression On
+   php_value error_log "error_log"
+   php_flag log_errors On
+</IfModule>
+# END cPanel-generated php ini directives, do not edit
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# This domain inherits the “PHP” package.
+# php -- END cPanel-generated handler, do not edit
